@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한양 실록 — 조선 초기 야사·세계관 위키</title>
+  <style>
+    :root {
+      --bg: #f4eee2;
+      --surface: #fbf8f1;
+      --surface-alt: #ece3d2;
+      --border: #d7cab2;
+      --border-strong: #bca98b;
+      --text: #221d17;
+      --muted: #625646;
+      --accent: #8f2d27;
+      --accent-soft: #f5e5e3;
+      --accent-text: #fbf8f1;
+      --ink: #243b4a;
+      --font-serif: "Nanum Myeongjo", "Noto Serif KR", "Batang", Georgia, serif;
+      --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    html[data-theme="dark"] {
+      --bg: #15120f;
+      --surface: #1f1b16;
+      --surface-alt: #2b251e;
+      --border: #3d342a;
+      --border-strong: #574939;
+      --text: #efe8da;
+      --muted: #b5a690;
+      --accent: #c9584d;
+      --accent-soft: rgba(201, 88, 77, 0.16);
+      --accent-text: #1b130f;
+      --ink: #8cb7d1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans); background: var(--bg); color: var(--text);
+      line-height: 1.65; font-size: 14.5px;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 270px; flex-shrink: 0; background: var(--surface);
+      border-right: 1px solid var(--border); padding: 16px 12px;
+      display: flex; flex-direction: column; gap: 10px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    @media (max-width: 780px) {
+      .shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    .brand { border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+    .brand h1 { font-family: var(--font-serif); font-size: 1.28rem; color: var(--accent); cursor: pointer; }
+    .brand p { font-size: 0.76rem; color: var(--muted); }
+    .search {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong);
+      border-radius: 6px; background: var(--bg); font-size: 0.86rem; outline: none;
+    }
+    .btn {
+      padding: 6px 11px; border: 1px solid var(--border-strong); border-radius: 6px;
+      background: var(--surface-alt); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    .nav-btn {
+      width: 100%; text-align: left; padding: 6px 9px; border-radius: 6px;
+      border: none; background: transparent; cursor: pointer; font-size: 0.84rem;
+      display: flex; justify-content: space-between; color: var(--muted);
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .sec-label { font-size: 0.7rem; font-weight: 800; color: var(--muted); margin-top: 6px; padding-left: 6px; }
+
+    .main { flex: 1; padding: 26px 28px 64px; max-width: 980px; margin: 0 auto; width: 100%; }
+    @media (max-width: 780px) { .main { padding: 18px 14px 48px; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 22px 24px; margin-bottom: 16px;
+    }
+    .hero { border-top: 4px solid var(--accent); }
+    .hero h2 { font-family: var(--font-serif); font-size: 1.8rem; margin-bottom: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .entry-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 13px; cursor: pointer; text-align: left;
+    }
+    .entry-card:hover { border-color: var(--accent); }
+    .badge {
+      display: inline-block; font-size: 0.7rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .entry-card h4 { font-family: var(--font-serif); font-size: 1rem; margin-bottom: 3px; }
+    .entry-card p { font-size: 0.78rem; color: var(--muted); }
+
+    /* Article */
+    .art-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 18px; }
+    .art-title { font-family: var(--font-serif); font-size: 1.85rem; }
+    .art-layout { display: grid; grid-template-columns: 1fr 250px; gap: 22px; align-items: start; }
+    @media (max-width: 780px) { .art-layout { grid-template-columns: 1fr; } }
+    .infobox { border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; font-size: 0.82rem; background: var(--bg); }
+    .infobox-h { background: var(--accent); color: var(--accent-text); text-align: center; padding: 8px; font-family: var(--font-serif); font-weight: 700; }
+    .infobox table { width: 100%; border-collapse: collapse; }
+    .infobox tr { border-top: 1px solid var(--border); }
+    .infobox th { width: 38%; padding: 6px 8px; background: var(--surface-alt); text-align: left; color: var(--muted); }
+    .infobox td { padding: 6px 8px; }
+
+    .body h3 { font-family: var(--font-serif); font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 4px; margin: 16px 0 8px; color: var(--accent); }
+    .body p { margin-bottom: 10px; }
+    .wlink { color: var(--ink); font-weight: 700; border-bottom: 1px solid var(--ink); cursor: pointer; }
+    .wlink.missing { color: var(--accent); border-bottom-style: dashed; }
+
+    /* Timeline & Graph */
+    .tl-item { border-left: 3px solid var(--accent); padding: 6px 0 12px 16px; margin-left: 8px; position: relative; cursor: pointer; }
+    .tl-year { font-weight: 800; color: var(--accent); font-size: 0.84rem; }
+    #graphSvg { width: 100%; height: 420px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong);
+      border-radius: 6px; background: var(--bg); font-size: 0.88rem;
+    }
+    .field textarea { min-height: 180px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1 onclick="goHome()">한양 실록</h1>
+        <p>조선 초기 야사·비기 기록 위키</p>
+      </div>
+      <input class="search" id="searchInput" type="search" placeholder="문서·인물·사건 검색..." />
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="btn btn-primary" type="button" onclick="openNew()">+ 새 문서</button>
+        <button class="btn" type="button" onclick="showTimeline()">연표</button>
+        <button class="btn" type="button" onclick="showGraph()">관계도</button>
+        <button class="btn" type="button" onclick="toggleTheme()">한지/먹</button>
+      </div>
+      <div class="sec-label">분류</div>
+      <div id="catList"></div>
+      <div class="sec-label">기록 목록</div>
+      <div id="artList"></div>
+      <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--border); display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="btn" type="button" onclick="exportJson()">JSON 백업</button>
+        <button class="btn" type="button" onclick="resetWiki()">초기화</button>
+      </div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+
+  <script>
+    const KEY = "joseon_wiki_v1";
+    const CATS = ["전체","세계 개요","인물","지역·궁궐","관청·조직","제도·비술","유물·서적","연표·사건"];
+    const SAMPLE = [
+      { id: "j1", title: "한양 실록", cat: "세계 개요", year: "", summary: "개국 직후 한양 도성을 배경으로 한 조선 초기 야사·미스터리 세계관", info: [["시대","조선 초기 (1394~1420년대)"],["중심 무대","한양 도성·경복궁"],["핵심 기구","[[관상감]]"]], body: "## 개요\n새 왕조가 열린 한양 도성 안팎에서 일어난 기이한 천문 이변과 궁중 비사를 엮은 기록이다.\n\n## 핵심 기록\n[[개경 천도령]] 이후 도성 곳곳에 숨겨진 [[비기 옥패]]의 흔적을 추적하는 [[이도현]]과 [[서윤]]의 이야기가 펼쳐진다." },
+      { id: "j2", title: "개경 천도령", cat: "연표·사건", year: "1394", summary: "개경에서 한양으로 도읍을 옮기며 새 궁궐과 성곽의 비기가 봉인된 사건", info: [["연도","1394년 (태조 3년)"],["관련 장소","[[집현전 비밀 서고]]"]], body: "## 사건\n1394년 한양 천도가 선포된 밤, 도성의 네 방위를 지킬 [[청동 혼천의]]가 처음으로 가동되었다.\n\n## 여파\n천도 직후 일부 기록이 정사에서 지워지고 [[관상감]] 지하 서고로 옮겨졌다는 소문이 전해진다." },
+      { id: "j3", title: "백악의 야화", cat: "연표·사건", year: "1418", summary: "북악산 위로 붉은 불기둥이 솟아오르며 시계가 멈춘 밤의 사건", info: [["연도","1418년"],["관측 기구","[[관상감]]"],["관련 인물","[[이도현]]"]], body: "## 사건\n1418년 늦가을 밤, 백악산 위에서 붉은 빛이 번쩍인 직후 [[자격루 수비법]]으로 맞추던 물시계가 한 각 동안 멈추었다.\n\n## 단서\n그날 밤 [[서윤]]이 순찰 중 궁궐 담장 아래서 깨진 [[비기 옥패]] 반쪽을 주웠다." },
+      { id: "j4", title: "이도현", cat: "인물", year: "", summary: "정사에 실리지 않은 야사를 모으는 젊은 수석 학사", info: [["소속","[[집현전 비밀 서고]]"],["역할","사료 해독·기록"],["협력자","[[서윤]]"]], body: "## 인물 소개\n밤마다 등불을 밝히고 [[개경 천도령]] 이전의 고문서를 대조하는 학사다.\n\n## 행적\n[[백악의 야화]]가 단순한 천문 현상이 아님을 눈치채고 [[관상감]] 기록을 추적한다." },
+      { id: "j5", title: "서윤", cat: "인물", year: "", summary: "경복궁 야간 순찰을 맡은 냉철한 무관", info: [["소속","경복궁 야간 순라"],["특기","검술·암행 추적"],["협력자","[[이도현]]"]], body: "## 인물 소개\n말수는 적지만 궁궐의 비밀 통로와 지리를 꿰뚫고 있는 무관이다.\n\n## 행적\n[[백악의 야화]] 당시 발견한 [[비기 옥패]]를 들고 [[이도현]]과 손을 잡았다." },
+      { id: "j6", title: "집현전 비밀 서고", cat: "지역·궁궐", year: "", summary: "일반 학사들은 출입이 금지된 서쪽 회랑 아래의 숨은 서고", info: [["위치","경복궁 서쪽 회랑 하부"],["관리자","[[이도현]]"]], body: "## 개요\n왕조의 정사에 담기지 않은 천문·지리·비기 문서를 보관하는 은밀한 공간이다.\n\n## 소장 유물\n[[청동 혼천의]]의 설계도와 [[개경 천도령]] 원본 밀서가 이곳에 남아 있다." },
+      { id: "j7", title: "관상감", cat: "관청·조직", year: "", summary: "하늘의 별자리와 역법, 궁중의 시계를 관장하는 관청", info: [["임무","천문·역법·시각 관리"],["주요 장비","[[청동 혼천의]]"]], body: "## 역할\n한양의 밤하늘을 관측하며 이상 징후를 보고하는 핵심 기구다.\n\n## 비밀\n[[자격루 수비법]]을 통해 도성의 밤 시각이 어긋나지 않도록 지키고 있다." },
+      { id: "j8", title: "자격루 수비법", cat: "제도·비술", year: "", summary: "물시계와 별자리의 오차를 맞추는 관상감만의 비전 기법", info: [["소속","[[관상감]]"],["관련 사건","[[백악의 야화]]"]], body: "## 개요\n물방울의 속도와 북극성의 각도를 맞춰 궁궐의 시각을 바로잡는 기법이다.\n\n## 의의\n[[백악의 야화]] 밤에 이 법칙이 일시적으로 깨지면서 숨겨진 봉인의 위치가 드러났다." },
+      { id: "j9", title: "청동 혼천의", cat: "유물·서적", year: "", summary: "별의 움직임을 재는 관상감의 정밀 천문 기구", info: [["재질","청동·황동"],["보관처","[[관상감]]"]], body: "## 특징\n겉으로는 평범한 천문 관측기지만, 특정 절기의 밤에만 안쪽 눈금이 [[비기 옥패]]의 문양과 정확히 겹친다." },
+      { id: "j10", title: "비기 옥패", cat: "유물·서적", year: "", summary: "둘로 나뉜 채 도성 곳곳에 숨겨진 백옥 증표", info: [["재질","백옥"],["발견자","[[서윤]]"],["관련 유물","[[청동 혼천의]]"]], body: "## 개요\n[[개경 천도령]] 때 봉인된 문서를 열기 위한 증표다.\n\n## 단서\n반쪽은 [[서윤]]이 지니고 있으며, 나머지 반쪽은 [[집현전 비밀 서고]] 안에 숨겨져 있다는 기록이 있다." }
+    ];
+
+    let articles = load();
+    let curCat = "전체", curId = null, mode = "home";
+
+    function load() {
+      try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) && v.length ? v : structuredClone(SAMPLE); }
+      catch { return structuredClone(SAMPLE); }
+    }
+    function save() { localStorage.setItem(KEY, JSON.stringify(articles)); }
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+    function parseBody(txt) {
+      return esc(txt)
+        .replace(/^## (.*)$/gm, "<h3>$1</h3>")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[\[(.*?)\]\]/g, (_, name) => {
+          const hit = articles.find(a => a.title === name);
+          return `<span class="wlink ${hit ? "" : "missing"}" onclick="jumpTitle('${esc(name)}')">${esc(name)}</span>`;
+        })
+        .replace(/\n/g, "<br/>");
+    }
+
+    function renderSidebar() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      document.getElementById("catList").innerHTML = CATS.map(c => {
+        const cnt = c === "전체" ? articles.length : articles.filter(a => a.cat === c).length;
+        return `<button class="nav-btn ${curCat === c ? "active" : ""}" onclick="curCat='${c}'; renderSidebar(); if(mode==='home') goHome();"><span>${c}</span><span>${cnt}</span></button>`;
+      }).join("");
+      const list = articles.filter(a => {
+        if (curCat !== "전체" && a.cat !== curCat) return false;
+        if (!q) return true;
+        return (a.title + a.summary + a.body + a.cat).toLowerCase().includes(q);
+      });
+      document.getElementById("artList").innerHTML = list.map(a =>
+        `<button class="nav-btn ${mode==='art' && curId===a.id ? "active" : ""}" onclick="openArt('${a.id}')"><span>${esc(a.title)}</span><span style="font-size:0.7rem;">${a.cat}</span></button>`
+      ).join("");
+    }
+
+    function goHome() {
+      mode = "home"; renderSidebar();
+      const shown = articles.filter(a => curCat === "전체" || a.cat === curCat);
+      document.getElementById("main").innerHTML = `
+        <div class="card hero">
+          <h2>한양 실록</h2>
+          <p style="color:var(--muted);">조선 초기 한양 도성의 정사 뒤편에 남은 사건·인물·비기를 엮은 개인 기록 위키다. 문서를 눌러 이동하거나 새 기록을 보태 보아라.</p>
+          <p style="margin-top:10px; font-size:0.84rem; color:var(--accent); font-weight:700;">전체 기록 ${articles.length}편 · 연표 사건 ${articles.filter(a => a.year).length}건</p>
+        </div>
+        <div class="grid">${shown.map(a => `
+          <div class="entry-card" onclick="openArt('${a.id}')">
+            <span class="badge">${esc(a.cat)}</span>
+            <h4>${esc(a.title)}</h4>
+            <p>${esc(a.summary)}</p>
+          </div>`).join("")}
+        </div>`;
+    }
+
+    function openArt(id) {
+      const a = articles.find(x => x.id === id); if (!a) return;
+      mode = "art"; curId = id; renderSidebar();
+      const backlinks = articles.filter(x => x.id !== a.id && (x.body + JSON.stringify(x.info || [])).includes(`[[${a.title}]]`));
+      const infoRows = (a.info || []).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${parseBody(v)}</td></tr>`).join("");
+      document.getElementById("main").innerHTML = `
+        <div class="card">
+          <div class="art-head">
+            <div>
+              <span class="badge">${esc(a.cat)} ${a.year ? "· " + esc(a.year) + "년" : ""}</span>
+              <h2 class="art-title">${esc(a.title)}</h2>
+              <p style="color:var(--muted); font-size:0.9rem;">${esc(a.summary)}</p>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn" onclick="editArt('${a.id}')">수정</button>
+              <button class="btn" onclick="delArt('${a.id}')">삭제</button>
+            </div>
+          </div>
+          <div class="art-layout">
+            <div class="body">${parseBody(a.body)}</div>
+            <aside class="infobox">
+              <div class="infobox-h">${esc(a.title)}</div>
+              <table>${infoRows || `<tr><td colspan="2" style="text-align:center;color:var(--muted);">정보 없음</td></tr>`}</table>
+            </aside>
+          </div>
+          <div style="margin-top:26px; padding-top:14px; border-top:1px solid var(--border);">
+            <strong style="font-size:0.86rem;">연결된 문서 (백링크 ${backlinks.length})</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+              ${backlinks.map(b => `<button class="btn" onclick="openArt('${b.id}')">${esc(b.title)}</button>`).join("") || `<span style="font-size:0.82rem;color:var(--muted);">아직 없음</span>`}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function jumpTitle(title) {
+      const hit = articles.find(a => a.title === title);
+      if (hit) openArt(hit.id);
+      else if (confirm(`"${title}" 문서가 없어. 새로 만들까?`)) openNew(title);
+    }
+
+    function openNew(presetTitle = "") {
+      mode = "edit"; curId = null;
+      renderEditor({ id: "j" + Date.now(), title: presetTitle, cat: "인물", year: "", summary: "", info: [["분류",""]], body: "## 개요\n내용을 입력해줘." }, true);
+    }
+    function editArt(id) {
+      const a = articles.find(x => x.id === id); if (!a) return;
+      renderEditor(structuredClone(a), false);
+    }
+    function renderEditor(a, isNew) {
+      document.getElementById("main").innerHTML = `
+        <div class="card">
+          <h2 style="font-family:var(--font-serif); margin-bottom:14px;">${isNew ? "새 기록 작성" : "기록 수정"}</h2>
+          <div class="field"><label>문서 제목</label><input id="eTitle" value="${esc(a.title)}" /></div>
+          <div style="display:grid; grid-template-columns:1fr 140px; gap:10px;">
+            <div class="field"><label>분류</label><select id="eCat">${CATS.slice(1).map(c => `<option ${c===a.cat?"selected":""}>${c}</option>`).join("")}</select></div>
+            <div class="field"><label>연도 (선택)</label><input id="eYear" value="${esc(a.year || "")}" placeholder="예: 1418" /></div>
+          </div>
+          <div class="field"><label>한 줄 요약</label><input id="eSum" value="${esc(a.summary)}" /></div>
+          <div class="field"><label>정보 박스 (줄마다 항목: 값)</label><textarea id="eInfo" style="min-height:80px;">${(a.info||[]).map(([k,v])=>`${k}: ${v}`).join("\n")}</textarea></div>
+          <div class="field"><label>본문 (## 제목, **굵게**, [[문서명]] 링크 지원)</label><textarea id="eBody">${esc(a.body)}</textarea></div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button class="btn" onclick="goHome()">취소</button>
+            <button class="btn btn-primary" onclick="saveEdit('${a.id}', ${isNew})">저장</button>
+          </div>
+        </div>`;
+    }
+    function saveEdit(id, isNew) {
+      const title = document.getElementById("eTitle").value.trim();
+      if (!title) return alert("제목을 입력해줘!");
+      const info = document.getElementById("eInfo").value.split("\n").map(l => {
+        const i = l.indexOf(":"); if (i < 0) return null;
+        return [l.slice(0, i).trim(), l.slice(i + 1).trim()];
+      }).filter(Boolean);
+      const next = {
+        id, title, cat: document.getElementById("eCat").value,
+        year: document.getElementById("eYear").value.trim(),
+        summary: document.getElementById("eSum").value.trim(),
+        info, body: document.getElementById("eBody").value
+      };
+      if (isNew) articles.push(next);
+      else articles = articles.map(x => x.id === id ? next : x);
+      save(); openArt(id);
+    }
+    function delArt(id) {
+      if (!confirm("이 문서를 삭제할까?")) return;
+      articles = articles.filter(x => x.id !== id);
+      save(); goHome();
+    }
+
+    function showTimeline() {
+      mode = "timeline"; renderSidebar();
+      const events = articles.filter(a => a.year).sort((a, b) => Number(a.year) - Number(b.year));
+      document.getElementById("main").innerHTML = `
+        <div class="card">
+          <h2 style="font-family:var(--font-serif); margin-bottom:14px;">조선 초기 연표</h2>
+          ${events.map(e => `<div class="tl-item" onclick="openArt('${e.id}')"><div class="tl-year">${esc(e.year)}년</div><strong>${esc(e.title)}</strong><p style="font-size:0.86rem;color:var(--muted);">${esc(e.summary)}</p></div>`).join("")}
+        </div>`;
+    }
+
+    function showGraph() {
+      mode = "graph"; renderSidebar();
+      const W = 720, H = 400, cx = W / 2, cy = H / 2, r = 148;
+      const pos = {};
+      articles.forEach((a, i) => {
+        const ang = (i / articles.length) * Math.PI * 2 - Math.PI / 2;
+        pos[a.title] = [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, a.id];
+      });
+      let edges = "";
+      articles.forEach(a => {
+        const matches = [...(a.body || "").matchAll(/\[\[(.*?)\]\]/g)].map(m => m[1]);
+        matches.forEach(t => {
+          if (pos[t] && pos[a.title]) {
+            edges += `<line x1="${pos[a.title][0]}" y1="${pos[a.title][1]}" x2="${pos[t][0]}" y2="${pos[t][1]}" stroke="var(--border-strong)" stroke-width="1.5"/>`;
+          }
+        });
+      });
+      const nodes = Object.entries(pos).map(([title, [x, y, id]]) =>
+        `<g style="cursor:pointer;" onclick="openArt('${id}')"><circle cx="${x}" cy="${y}" r="18" fill="var(--accent)"/><text x="${x}" y="${y+32}" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">${esc(title)}</text></g>`
+      ).join("");
+      document.getElementById("main").innerHTML = `
+        <div class="card">
+          <h2 style="font-family:var(--font-serif); margin-bottom:10px;">문서 관계도</h2>
+          <svg id="graphSvg" viewBox="0 0 ${W} ${H}">${edges}${nodes}</svg>
+        </div>`;
+    }
+
+    function toggleTheme() {
+      const h = document.documentElement;
+      h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(articles, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "joseon-wiki.json"; a.click();
+    }
+    function resetWiki() {
+      if (!confirm("초기 한양 실록 기록으로 되돌릴까?")) return;
+      articles = structuredClone(SAMPLE); save(); goHome();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderSidebar);
+    goHome();
+  </script>
+</body>
+</html>
